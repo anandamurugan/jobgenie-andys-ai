@@ -1,0 +1,25 @@
+@RestController @RequestMapping("/api/resumes")
+public class ResumeController {
+  private final ResumeService service;
+  public ResumeController(ResumeService service){ this.service = service; }
+
+  @PostMapping(value="/upload", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResumeDto upload(@RequestParam("file") MultipartFile file) {
+    return service.parseAndSave(file);
+  }
+}   
+
+@Service
+public class ResumeService {
+  private final Tika tika = new Tika();
+  private final ResumeRepository repo;
+  private final SkillExtractor extractor; // naive keyword or ML
+  public ResumeService(ResumeRepository repo, SkillExtractor extractor){...}
+
+  public ResumeDto parseAndSave(MultipartFile file){
+    String text = tika.parseToString(file.getInputStream());
+    Set<String> skills = extractor.extract(text);
+    Resume r = repo.save(new Resume(null, currentUser(), text, skills, file.getOriginalFilename()));
+    return ResumeDto.from(r);
+  }
+}

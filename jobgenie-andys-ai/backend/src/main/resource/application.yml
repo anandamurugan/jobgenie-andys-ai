@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/jobgenie
+    username: jobgenie
+    password: jobgenie
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+server:
+  port: 8080
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:devsecret}
+    expiryMinutes: 60
+
+ai:
+  provider: openai
+  apiKey: ${OPENAI_API_KEY:}

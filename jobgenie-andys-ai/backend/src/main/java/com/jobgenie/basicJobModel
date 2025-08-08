@@ -1,0 +1,35 @@
+// User.java
+@Entity public class User {
+  @Id @GeneratedValue private Long id;
+  @Column(unique=true) private String email;
+  private String passwordHash; // bcrypt
+  private String fullName;
+}
+
+// Resume.java
+@Entity public class Resume {
+  @Id @GeneratedValue private Long id;
+  @ManyToOne(fetch = FetchType.LAZY) private User user;
+  @Lob private String rawText;
+  @ElementCollection private java.util.Set<String> skills;
+  private String filename;
+}
+
+// JobPosting.java
+@Entity public class JobPosting {
+  @Id @GeneratedValue private Long id;
+  private String title;
+  private String company;
+  private String location;
+  @Lob private String description;
+  private String source; // glassdoor/indeed/manual
+}
+
+// ApplicationRecord.java
+@Entity public class ApplicationRecord {
+  @Id @GeneratedValue private Long id;
+  @ManyToOne private User user;
+  @ManyToOne private JobPosting job;
+  private String status; // SAVED, APPLIED, INTERVIEW, OFFER, REJECTED
+  private java.time.Instant createdAt;
+}

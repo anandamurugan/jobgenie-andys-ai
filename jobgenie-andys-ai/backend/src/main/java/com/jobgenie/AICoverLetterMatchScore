@@ -1,0 +1,52 @@
+@RestController @RequestMapping("/api/ai")
+public class AiController {
+  private final AiService ai;
+  public AiController(AiService ai){ this.ai = ai; }
+
+  @PostMapping("/cover-letter")
+  public Map<String,String> coverLetter(@RequestBody CoverLetterRequest req){
+    return Map.of("coverLetter", ai.generateCoverLetter(req.resumeText(), req.jobDescription(), req.company()));
+  }
+
+  @PostMapping("/match-score")
+  public Map<String,Object> match(@RequestBody MatchRequest req){
+    return ai.score(req.resumeText(), req.jobDescription());
+  }
+}
+@Service
+public class AiService {
+  private final WebClient client = WebClient.builder()
+    .baseUrl("https://api.openai.com/v1")
+    .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + System.getenv("OPENAI_API_KEY"))
+    .build();
+
+  public String generateCoverLetter(String resume, String jd, String company){
+    String prompt = """
+      You are JobGenie – Andy’s AI. Write a concise, tailored cover letter (~200-250 words)
+      mapping resume strengths to this job. Company: %s. Resume: ```%s```. JD: ```%s```.
+      """.formatted(company, resume, jd);
+    // Pseudo-call – replace with your chosen model/endpoint:
+    return callChatModel(prompt);
+  }
+
+  public Map<String,Object> score(String resume, String jd){
+    // simple keyword/semantic scoring (start simple)
+    int score = Heuristics.score(resume, jd);
+    return Map.of("score", score, "explanation", Heuristics.explain(resume, jd));
+  }
+
+  private String callChatModel(String prompt){
+    // Implement chat.completions call; keep it small + streaming if you want.
+    return "...model response...";
+  }
+}
+
+Key Endpoints
+	•	POST /api/auth/register | /login
+	•	POST /api/resumes/upload (multipart) → parsed text + skills
+	•	POST /api/ai/cover-letter → tailored letter
+	•	POST /api/ai/match-score → 0–100 + explanation
+	•	GET /api/jobs (optional: integrate a jobs provider later)
+	•	POST /api/apps → create application record; PATCH /api/apps/{id} → update status
+
+⸻
